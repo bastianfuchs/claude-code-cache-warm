@@ -279,7 +279,7 @@ async function tick($: any) {
       refreshCount: x.refreshCount + 1,
       totalRefreshCount: (x.totalRefreshCount ?? 0) + 1,
       expiresAt: startedAt + CACHE_TTL_MS,
-      lastUse: 'refresh',
+      lastUse: 'refresh' as const,
       note: '',
     }))
   } finally {
@@ -496,23 +496,24 @@ export const register: Register = (on, options) => {
       await update($, cache, (c: CacheWarm) => ({ ...c, requestStartedAt: startedAt }))
     }
     const r = yield* next(e)
-    if (r.usage !== null) {
+    const usage = r.usage
+    if (usage !== null) {
       const now = await $.clock.now()
       // lastInputTokens is kept even before the first turn has completed (expiresAt is
       // still null): a refresh is compared with that turn's own steps.
       await update($, cache, (c: CacheWarm) =>
         c.expiresAt === null
-          ? { ...c, lastInputTokens: inputOf(r.usage) }
+          ? { ...c, lastInputTokens: inputOf(usage) }
           : {
               ...c,
               now,
               expiresAt: startedAt + CACHE_TTL_MS,
-              lastUse: 'turn',
-              lastInputTokens: inputOf(r.usage),
+              lastUse: 'turn' as const,
+              lastInputTokens: inputOf(usage),
             },
       )
-      if (DEBUG_WARNINGS && isWarm && isMostlyUncached(r.usage)) {
-        await warnRewrite($, 'turn step', r.usage, before, startedAt)
+      if (DEBUG_WARNINGS && isWarm && isMostlyUncached(usage)) {
+        await warnRewrite($, 'turn step', usage, before, startedAt)
       }
     }
     return r
