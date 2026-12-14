@@ -11,6 +11,14 @@ All notable changes to this project are documented here. The format follows
   test rounds a refresh with an open tool call took in about twice the context and cost
   about as much as a cold rewrite (see Limits in the README).
 
+## [0.4.1] - 2026-12-14
+
+### Fixed
+
+- `/cache-warm start` after the caching verification had switched keep-warm off said
+  "started" but left it off, and `/cache-warm status` still showed `disabled`. It now
+  lifts the switch-off, and the next first refresh checks the caching again.
+
 ## [0.4.0] - 2026-10-19
 
 ### Added

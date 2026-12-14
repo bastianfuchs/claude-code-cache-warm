@@ -66,8 +66,9 @@ The state is one of:
 - `stopped (start with /cache-warm start)`: after `/cache-warm stop`, or in a new
   session when `autoStart` is off.
 - `disabled (DISABLE_PROMPT_CACHING=1)`: with the value found, see [Cost](#cost).
-- `disabled (caching verification: first refresh read no tokens from cache)`: the
-  first refresh found no cache hit. The footer then shows `keep-warm off`.
+- `disabled (caching verification: first refresh read no tokens from cache)`:
+  the first refresh found no cache hit. The footer then shows `keep-warm off`.
+  `/cache-warm start` lifts this and checks again with the next first refresh.
 
 `start` and `stop` last for the running session only, and changing a setting in
 `/config` does not undo them. `/clear` resets the counters to 0 but keeps the last

@@ -376,11 +376,18 @@ export const register: Register = (on, options) => {
       // the footer shows the countdown as it was at stop.
       const now = await $.clock.now()
       userChoice = isEnabled
+      // start also lifts a switch-off by the first-refresh check and verifies again: a
+      // disabledReason left in place would block every refresh while "started" is
+      // shown. The environment case returned above, so only the check's reason is
+      // left here.
       await update($, cache, (c: CacheWarm) => ({
         ...c,
         isEnabled,
         now,
         isPaused: false,
+        ...(isEnabled && c.disabledReason !== ''
+          ? { disabledReason: '', isVerified: false, note: '' }
+          : {}),
       }))
       // Stopped means no timer at all, not a timer that returns at once.
       if (isEnabled) {
